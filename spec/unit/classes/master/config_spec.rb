@@ -11,8 +11,15 @@ describe 'puppetdb::master::config', type: :class do
 
       context 'when PuppetDB is on a remote server' do
         it { is_expected.to compile.with_all_deps }
-        it { is_expected.to contain_package('puppetdb-termini').with(ensure: 'present') }
+        it { is_expected.to contain_package(facts[:os]['family'] == 'RedHat' ? 'openvoxdb-termini' : 'puppetdb-termini').with(ensure: 'present') }
         it { is_expected.to contain_puppetdb_conn_validator('puppetdb_conn').with(test_url: '/pdb/meta/v1/version') }
+      end
+
+      context 'when terminus_package is set' do
+        let(:params) { { terminus_package: 'puppetdb-termini' } }
+
+        it { is_expected.to contain_package('puppetdb-termini').with(ensure: 'present') }
+        it { is_expected.not_to contain_package('openvoxdb-termini') }
       end
 
       context 'when PuppetDB and Puppet Master are on the same server using default values' do

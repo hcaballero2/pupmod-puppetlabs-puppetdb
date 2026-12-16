@@ -113,7 +113,19 @@ class puppetdb::params inherits puppetdb::globals {
     $test_url         = '/v3/version'
   } else {
     case fact('os.family') {
-      'RedHat', 'Suse', 'Archlinux','Debian': {
+      'RedHat': {
+        # The OpenVox repositories ship openvoxdb and openvoxdb-termini. They
+        # obsolete and conflict with puppetdb and puppetdb-termini, and keep the
+        # puppetdb service name and paths. Sites using Puppet's repositories set
+        # puppetdb::puppetdb_package and puppetdb::master::config::terminus_package.
+        $puppetdb_package    = 'openvoxdb'
+        $terminus_package    = 'openvoxdb-termini'
+        $etcdir              = '/etc/puppetlabs/puppetdb'
+        $puppet_confdir      = pick($puppetdb::globals::puppet_confdir,'/etc/puppetlabs/puppet')
+        $puppet_service_name = 'puppetserver'
+        $vardir              = '/opt/puppetlabs/server/data/puppetdb'
+      }
+      'Suse', 'Archlinux','Debian': {
         $puppetdb_package    = 'puppetdb'
         $terminus_package    = 'puppetdb-termini'
         $etcdir              = '/etc/puppetlabs/puppetdb'

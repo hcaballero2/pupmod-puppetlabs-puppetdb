@@ -225,6 +225,7 @@ jobs:
 
 
       - name: "Install Puppet agent"
+        if: ${{ !startsWith(matrix.platforms.label, 'RedHat') }}
         env:
           COLLECTION_KEY: ${{ matrix.collection.collection }}
           COLLECTION_STRING: ${{ matrix.collection.collection || matrix.collection }}
@@ -236,6 +237,18 @@ jobs:
           else
             bundle exec rake "litmus:install_agent[$COLLECTION_STRING]"
           fi
+
+      # Local change: the module's RedHat defaults are the OpenVox packages (openvoxdb,
+      # openvoxdb-termini), so the RedHat targets get the OpenVox agent. Only the agent is
+      # installed here; the module installs the PuppetDB packages itself.
+      - name: "Install OpenVox agent"
+        if: ${{ startsWith(matrix.platforms.label, 'RedHat') }}
+        env:
+          COLLECTION_STRING: ${{ matrix.collection.collection || matrix.collection }}
+        run: |
+          [[ "$COLLECTION_STRING" =~ ([0-9]+) ]] || { echo "No major version in collection '$COLLECTION_STRING'"; exit 1; }
+          major="${BASH_REMATCH[1]}"
+          bundle exec bolt command run ". /etc/os-release && dnf -y install https://yum.voxpupuli.org/openvox${major}-release-el-\${VERSION_ID%%.*}.noarch.rpm && dnf -y install openvox-agent && /opt/puppetlabs/bin/puppet --version" --targets all --inventoryfile spec/fixtures/litmus_inventory.yaml
 
       - name: "Install module"
         run: |

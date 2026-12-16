@@ -28,7 +28,7 @@ describe 'puppetdb::server', type: :class do
         it { is_expected.to contain_class('puppetdb::server::read_database') }
         it { is_expected.to contain_class('puppetdb::server::jetty') }
         it { is_expected.to contain_class('puppetdb::server::puppetdb') }
-        it { is_expected.to contain_package('puppetdb').that_notifies('Service[puppetdb]') }
+        it { is_expected.to contain_package(facts[:os]['family'] == 'RedHat' ? 'openvoxdb' : 'puppetdb').that_notifies('Service[puppetdb]') }
         it { is_expected.to contain_service('puppetdb').with_ensure('running').with_enable(true) }
       end
 

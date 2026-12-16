@@ -225,6 +225,25 @@ You can also manually trigger puppet runs on the nodes in the correct order
 Upgrading
 ---------
 
+### Upgrading from 9.x to 10.x
+
+On RedHat-family systems the module now installs the OpenVox packages by
+default: `openvoxdb` and `openvoxdb-termini`. They come from the OpenVox
+repositories, obsolete and conflict with `puppetdb` and `puppetdb-termini`, and
+keep the `puppetdb` service name and paths.
+
+* Sites that install PuppetDB from the OpenVox repositories need no change. A
+  server that still has the `puppetdb` package installed is replaced by
+  `openvoxdb` on the next Puppet run.
+* Sites that install PuppetDB from Puppet's repositories must set the old names:
+
+```yaml
+puppetdb::puppetdb_package: puppetdb
+puppetdb::master::config::terminus_package: puppetdb-termini
+```
+
+Other operating systems keep the `puppetdb` and `puppetdb-termini` defaults.
+
 ### Upgrading from 4.x to 5.x
 
 Significant parameter changes are listed below:

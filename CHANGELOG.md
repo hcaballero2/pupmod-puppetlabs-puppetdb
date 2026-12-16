@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](http://keepachangelog.com/en/1.0.0/) and this project adheres to [Semantic Versioning](http://semver.org).
 
+## [v10.0.0](https://github.com/simp/pupmod-puppetlabs-puppetdb/tree/v10.0.0) - Unreleased
+
+### Changed
+
+- **Breaking:** On RedHat-family systems, `puppetdb::puppetdb_package` and `puppetdb::master::config::terminus_package` now default to `openvoxdb` and `openvoxdb-termini`, which the OpenVox repositories ship. Sites that install PuppetDB from Puppet's repositories must set them back to `puppetdb` and `puppetdb-termini`. Other operating systems are unchanged.
+
 ## [v9.0.0](https://github.com/puppetlabs/puppetlabs-puppetdb/tree/v9.0.0) - 2026-09-30
 
 [Full Changelog](https://github.com/puppetlabs/puppetlabs-puppetdb/compare/v8.1.0...v9.0.0)
